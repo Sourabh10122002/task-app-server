@@ -5,9 +5,6 @@ const auth = require('../middleware/auth');
 
 const router = express.Router();
 
-// @route   GET /api/users/profile
-// @desc    Get user profile
-// @access  Private
 router.get('/profile', auth, async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
@@ -32,9 +29,6 @@ router.get('/profile', auth, async (req, res) => {
   }
 });
 
-// @route   PUT /api/users/profile
-// @desc    Update user profile
-// @access  Private
 router.put('/profile', [
   auth,
   body('name')
@@ -53,7 +47,6 @@ router.put('/profile', [
     .withMessage('Avatar must be a valid URL'),
 ], async (req, res) => {
   try {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -65,7 +58,6 @@ router.put('/profile', [
 
     const { name, bio, avatar } = req.body;
     
-    // Build update object
     const updateFields = {};
     if (name !== undefined) updateFields.name = name;
     if (bio !== undefined) updateFields.bio = bio;
@@ -98,9 +90,6 @@ router.put('/profile', [
   }
 });
 
-// @route   PUT /api/users/change-password
-// @desc    Change user password
-// @access  Private
 router.put('/change-password', [
   auth,
   body('currentPassword')
@@ -111,7 +100,6 @@ router.put('/change-password', [
     .withMessage('New password must be at least 6 characters long'),
 ], async (req, res) => {
   try {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -123,7 +111,6 @@ router.put('/change-password', [
 
     const { currentPassword, newPassword } = req.body;
 
-    // Get user with password
     const user = await User.findById(req.user.id).select('+password');
     
     if (!user) {
@@ -133,7 +120,6 @@ router.put('/change-password', [
       });
     }
 
-    // Check current password
     const isCurrentPasswordValid = await user.comparePassword(currentPassword);
     if (!isCurrentPasswordValid) {
       return res.status(400).json({
@@ -142,7 +128,6 @@ router.put('/change-password', [
       });
     }
 
-    // Update password
     user.password = newPassword;
     await user.save();
 

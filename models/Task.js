@@ -43,7 +43,6 @@ const taskSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-// Index for better query performance
 taskSchema.index({ user: 1, status: 1 });
 taskSchema.index({ user: 1, priority: 1 });
 taskSchema.index({ user: 1, createdAt: -1 });

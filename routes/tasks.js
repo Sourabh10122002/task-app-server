@@ -5,9 +5,6 @@ const auth = require('../middleware/auth');
 
 const router = express.Router();
 
-// @route   GET /api/tasks
-// @desc    Get all tasks for the authenticated user
-// @access  Private
 router.get('/', [
   auth,
   query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
@@ -17,7 +14,6 @@ router.get('/', [
   query('search').optional().trim().isLength({ max: 100 }).withMessage('Search term too long'),
 ], async (req, res) => {
   try {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -31,7 +27,6 @@ router.get('/', [
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    // Build filter object
     const filter = { user: req.user.id, isArchived: false };
     
     if (req.query.status) {
@@ -50,13 +45,11 @@ router.get('/', [
       ];
     }
 
-    // Get tasks with pagination
     const tasks = await Task.find(filter)
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
 
-    // Get total count for pagination
     const total = await Task.countDocuments(filter);
 
     res.json({
@@ -78,9 +71,6 @@ router.get('/', [
   }
 });
 
-// @route   GET /api/tasks/:id
-// @desc    Get a specific task
-// @access  Private
 router.get('/:id', auth, async (req, res) => {
   try {
     const task = await Task.findOne({
@@ -108,9 +98,6 @@ router.get('/:id', auth, async (req, res) => {
   }
 });
 
-// @route   POST /api/tasks
-// @desc    Create a new task
-// @access  Private
 router.post('/', [
   auth,
   body('title')
@@ -140,7 +127,6 @@ router.post('/', [
     .withMessage('Tags must be an array'),
 ], async (req, res) => {
   try {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -172,9 +158,6 @@ router.post('/', [
   }
 });
 
-// @route   PUT /api/tasks/:id
-// @desc    Update a task
-// @access  Private
 router.put('/:id', [
   auth,
   body('title')
@@ -205,7 +188,6 @@ router.put('/:id', [
     .withMessage('Tags must be an array'),
 ], async (req, res) => {
   try {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -242,9 +224,6 @@ router.put('/:id', [
   }
 });
 
-// @route   DELETE /api/tasks/:id
-// @desc    Delete a task
-// @access  Private
 router.delete('/:id', auth, async (req, res) => {
   try {
     const task = await Task.findOneAndDelete({
@@ -272,9 +251,6 @@ router.delete('/:id', auth, async (req, res) => {
   }
 });
 
-// @route   PUT /api/tasks/:id/archive
-// @desc    Archive/unarchive a task
-// @access  Private
 router.put('/:id/archive', auth, async (req, res) => {
   try {
     const task = await Task.findOne({
